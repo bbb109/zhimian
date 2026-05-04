@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>智眠系统 | 智能睡眠健康平台</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: #0A0F2A;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F1633;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E3A8A;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3B82F6;
+        }
+
+        /* 顶部导航栏 */
+        .top-nav {
+            background: rgba(8, 12, 30, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.8rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        .logo-area h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60A5FA, #38BDF8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+        .logo-area p {
+            font-size: 0.7rem;
+            color: #94A3B8;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            color: #CBD5E6;
+            transition: all 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        .nav-btn i {
+            font-size: 1rem;
+        }
+        .nav-btn:hover {
+            background: rgba(59, 130, 246, 0.2);
+            color: white;
+        }
+        .nav-btn.active {
+            background: linear-gradient(95deg, #2563EB, #0EA5E9);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.5);
+        }
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #E2E8F0;
+        }
+        .logout-btn {
+            background: rgba(255, 80, 80, 0.2);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 40px;
+            color: #FCA5A5;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: 0.2s;
+        }
+        .logout-btn:hover {
+            background: #EF4444;
+            color: white;
+        }
+
+        /* 主容器 16:9 宽屏适配 */
+        .main-content {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* 玻璃卡片深蓝风格 */
+        .glass-card {
+            background: rgba(17, 28, 58, 0.85);
+            backdrop-filter: blur(4px);
+            border-radius: 1.8rem;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            transition: all 0.3s;
+        }
+        .glass-card:hover {
+            border-color: #3B82F6;
+            box-shadow: 0 8px 30px rgba(59,130,246,0.2);
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            border-left: 5px solid #3B82F6;
+            padding-left: 1rem;
+            margin-bottom: 1.2rem;
+            color: #F1F5F9;
+        }
+
+        /* 表单输入深色风格 */
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+        .input-field {
+            background: #0F1633;
+            border-radius: 1rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid #1E3A8A;
+        }
+        .input-field label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #94A3B8;
+            display: block;
+        }
+        .input-field input, .input-field select {
+            width: 100%;
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            font-size: 1rem;
+            outline: none;
+            padding: 0.3rem 0;
+            color: #E2E8F0;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .history-item {
+            background: #0F1633;
+            border-radius: 1rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid #1E3A8A;
+        }
+
+        /* 左右分布布局 */
+        .split-layout {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .split-left, .split-right {
+            flex: 1;
+            min-width: 200px;
+        }
+        @media (max-width: 768px) {
+            .split-left, .split-right {
+                flex: 100%;
+            }
+        }
+
+        /* 其他网格 */
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 24px;
+        }
+        .insight-card {
+            background: rgba(12, 18, 38, 0.9);
+            border-radius: 1.5rem;
+            padding: 1rem;
+            border: 1px solid #1E3A8A;
+            transition: 0.2s;
+        }
+        .insight-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: #E0E7FF;
+            border-left: 4px solid #3B82F6;
+            padding-left: 12px;
+        }
+        .analysis-dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 24px;
+        }
+        .analysis-card {
+            background: #0F1633;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            border: 1px solid #1E3A8A;
+        }
+        .analysis-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.8rem;
+            color: #E0E7FF;
+            border-left: 4px solid #3B82F6;
+            padding-left: 12px;
+        }
+        .analysis-card canvas {
+            max-height: 280px;
+            width: 100%;
+        }
+        .suggest-card {
+            background: linear-gradient(105deg, #0F1633 0%, #1A254D 100%);
+            border-left: 6px solid #F59E0B;
+        }
+        .suggest-title {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #FBBF24;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        /* 改善意见字体改为白色 */
+        .suggest-text {
+            color: #ffffff !important;
+        }
+        .risk-pie-container {
+            max-width: 280px;
+            margin: 0 auto;
+        }
+        .auth-bg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: -1;
+        }
+        .auth-container-custom {
+            background: rgba(8, 12, 30, 0.85);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(59,130,246,0.5);
+            box-shadow: 0 30px 50px rgba(0,0,0,0.5);
+        }
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #9CA3AF;
+        }
+    </style>
+</head>
+<body>
+
+<div id="authContainer" class="fixed inset-0 flex items-center justify-center z-50 transition-all duration-500 p-4">
+    <img class="auth-bg-image" src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?q=80&w=2070&auto=format" alt="bg">
+    <div class="auth-overlay"></div>
+    <div class="w-full max-w-md mx-auto relative z-10">
+        <div class="rounded-3xl shadow-2xl overflow-hidden auth-container-custom p-5 md:p-8">
+            <div id="loginCard">
+                <div class="text-center mb-5"><i class="fa fa-moon-o text-4xl text-sky-200 drop-shadow-xl"></i><h2 class="text-2xl md:text-3xl font-extrabold text-white mt-2">智眠系统</h2><p class="text-white/80 text-xs mt-1">AI健康助手 · 专业睡眠分析</p></div>
+                <div class="space-y-4">
+                    <div class="relative"><i class="fa fa-user absolute left-4 top-1/2 -translate-y-1/2 text-white/60"></i><input type="text" id="loginUsername" placeholder="用户名" class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/20 border border-white/40 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-sky-400"></div>
+                    <div class="relative"><i class="fa fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-white/60"></i><input type="password" id="loginPassword" placeholder="密码" class="w-full pl-10 pr-12 py-3 rounded-2xl bg-white/20 border border-white/40 text-white"><i class="fa fa-eye-slash password-toggle" id="toggleLoginPwd"></i></div>
+                    <div class="flex justify-between items-center text-white text-sm"><label class="flex items-center gap-2"><input type="checkbox" id="rememberAuth" class="w-4 h-4 rounded accent-sky-400"> 记住密码</label><a href="javascript:void(0)" id="forgotHint" class="hover:underline opacity-80 text-sky-200">demo/123</a></div>
+                    <button id="doLoginBtn" class="w-full py-3 rounded-2xl bg-white text-indigo-700 font-bold text-base shadow-xl hover:shadow-2xl transition-all flex items-center justify-center gap-2"><i class="fa fa-sign-in"></i> <span>登录</span></button>
+                    <div class="text-center"><span class="text-white/80 text-sm">没有账号？</span><a href="javascript:void(0)" id="showRegBtn" class="text-sky-200 font-semibold ml-1 hover:underline">立即注册</a></div>
+                </div>
+            </div>
+            <div id="regCard" class="hidden">
+                <div class="text-center mb-5"><i class="fa fa-user-plus text-4xl text-sky-200"></i><h2 class="text-2xl font-bold text-white mt-2">注册新账户</h2><p class="text-white/70 text-xs">数据隔离 | 隐私保护</p></div>
+                <div class="space-y-4">
+                    <input type="text" id="regUsername" placeholder="用户名(3~12位)" class="w-full px-5 py-3 rounded-2xl bg-white/20 border border-white/40 text-white">
+                    <div class="relative"><input type="password" id="regPassword" placeholder="密码(≥6位)" class="w-full px-5 py-3 rounded-2xl bg-white/20 border border-white/40 text-white pr-10"><i class="fa fa-eye-slash password-toggle" id="toggleRegPwd"></i></div>
+                    <input type="password" id="regConfirmPwd" placeholder="确认密码" class="w-full px-5 py-3 rounded-2xl bg-white/20 border border-white/40 text-white">
+                    <button id="doRegBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold shadow-lg hover:shadow-xl transition">注册新账号</button>
+                    <div class="text-center"><a href="javascript:void(0)" id="backToLoginBtn" class="text-white/90 text-sm hover:underline">← 返回登录</a></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="mainSystem" class="hidden">
+    <!-- 顶部导航栏 -->
+    <div class="top-nav">
+        <div class="logo-area">
+            <h2>🌙 智眠系统</h2>
+            <p>AI预测 · 深睡科技</p>
+        </div>
+        <div class="nav-links" id="navLinks">
+            <button class="nav-btn" data-tab="dataInsight"><i class="fa fa-bar-chart"></i> 数据洞察</button>
+            <button class="nav-btn" data-tab="analysis"><i class="fa fa-line-chart"></i> 睡眠诱因</button>
+            <button class="nav-btn active" data-tab="personal"><i class="fa fa-user"></i> 个人分析</button>
+            <button class="nav-btn" data-tab="predict"><i class="fa fa-chart-line"></i> 数据预测</button>
+            <button class="nav-btn" data-tab="community"><i class="fa fa-comments"></i> 社区交流</button>
+        </div>
+        <div class="user-area">
+            <span><i class="fa fa-user-circle"></i> <span id="sidebarUserName">访客</span></span>
+            <button id="logoutMainBtn" class="logout-btn">退出</button>
+        </div>
+    </div>
+    <div class="main-content" id="dynamicPageContainer"></div>
+</div>
+
+<script >
+    // ======================== 数据逻辑（与之前完全一致） ========================
+    let users = JSON.parse(localStorage.getItem('sleep_health_users_v10')) || [];
+    let currentUser = null;
+    let communityPosts = JSON.parse(localStorage.getItem('global_community_posts_v10')) || [];
+
+    function getUserSleepHistory() {
+        if (!currentUser) return [];
+        let key = `sleep_data_${currentUser.username}`;
+        let data = localStorage.getItem(key);
+        return data ? JSON.parse(data) : [];
+    }
+
+    function saveUserSleepRecord(record) {
+        if (!currentUser) return;
+        let list = getUserSleepHistory();
+        list.push(record);
+        if (list.length > 100) list = list.slice(-50);
+        localStorage.setItem(`sleep_data_${currentUser.username}`, JSON.stringify(list));
+    }
+
+    let healthTimeSeries = [];
+    function updateTimeSeriesFromRealData() {
+        let history = getUserSleepHistory();
+        if (history.length === 0) {
+            healthTimeSeries = JSON.parse(localStorage.getItem('health_ts_data_v10')) || [
+                { week: 1, date: "2025-03-01", heartRate: 74, sleepHours: 6.5, stress: 7, efficiency: 72, deepSleep: 1.8, wakeCount: 2, steps: 6800, calories: 420 },
+                { week: 2, date: "2025-03-08", heartRate: 72, sleepHours: 6.9, stress: 6, efficiency: 75, deepSleep: 2.0, wakeCount: 2, steps: 7200, calories: 450 },
+            ];
+            return;
+        }
+        healthTimeSeries = history.map((h, idx) => ({
+            week: idx + 1,
+            date: h.time || new Date().toLocaleString(),
+            heartRate: h.heartRate || 70,
+            sleepHours: h.sleepHours || 7,
+            stress: h.stress || 5,
+            efficiency: h.efficiency || 75,
+            deepSleep: h.deepSleep || 2,
+            wakeCount: h.wakeCount || 1,
+            steps: h.steps || 7000,
+            calories: h.calories || 450
+        }));
+    }
+
+    function getHealthBaseline() {
+        updateTimeSeriesFromRealData();
+        if (healthTimeSeries.length === 0) {
+            return { avgSleep: 7, avgStress: 5, avgEfficiency: 75, avgHeartRate: 70, trend: 0 };
+        }
+        const avgSleep = healthTimeSeries.reduce((s, d) => s + d.sleepHours, 0) / healthTimeSeries.length;
+        const avgStress = healthTimeSeries.reduce((s, d) => s + d.stress, 0) / healthTimeSeries.length;
+        const avgEfficiency = healthTimeSeries.reduce((s, d) => s + d.efficiency, 0) / healthTimeSeries.length;
+        const avgHeartRate = healthTimeSeries.reduce((s, d) => s + d.heartRate, 0) / healthTimeSeries.length;
+        const trend = healthTimeSeries.length > 1 ? healthTimeSeries[healthTimeSeries.length - 1].sleepHours - healthTimeSeries[0].sleepHours : 0;
+        return { avgSleep, avgStress, avgEfficiency, avgHeartRate, trend };
+    }
+
+    function getCurrentMetrics() {
+        return {
+            heartRate: parseInt(document.getElementById('device_hr')?.value) || 72,
+            steps: parseInt(document.getElementById('device_steps')?.value) || 7500,
+            calories: parseInt(document.getElementById('device_calories')?.value) || 450,
+            deepSleep: parseFloat(document.getElementById('device_deepSleep')?.value) || 2.2,
+            sleepHours: parseFloat(document.getElementById('manual_sleepHours')?.value) || 7.2,
+            stress: parseInt(document.getElementById('manual_stress')?.value) || 5,
+            efficiency: parseFloat(document.getElementById('manual_efficiency')?.value) || 80,
+            wakeCount: parseInt(document.getElementById('manual_wakeCount')?.value) || 1,
+            sleepLatency: parseInt(document.getElementById('manual_latency')?.value) || 28,
+            caffeine: parseInt(document.getElementById('manual_caffeine')?.value) || 1,
+            snore: parseInt(document.getElementById('manual_snore')?.value) || 0
+        };
+    }
+
+    function analyzeSleepRiskAdvanced() {
+        const data = getCurrentMetrics();
+        const base = getHealthBaseline();
+        let r = 15;
+        if (data.sleepHours < base.avgSleep - 0.8) r += 18; else if (data.sleepHours < base.avgSleep - 0.3) r += 8;
+        if (data.stress > base.avgStress + 1.5) r += 16; else if (data.stress > base.avgStress + 0.5) r += 6;
+        if (data.efficiency < base.avgEfficiency - 8) r += 15; else if (data.efficiency < base.avgEfficiency - 3) r += 5;
+        if (data.heartRate > base.avgHeartRate + 8) r += 12; else if (data.heartRate > base.avgHeartRate + 3) r += 4;
+        if (data.wakeCount >= 3) r += 12;
+        if (data.sleepLatency > 45) r += 10;
+        if (data.caffeine >= 3) r += 8;
+        if (data.snore === 1) r += 10;
+        if (data.deepSleep < 1.8) r += 8;
+        r = Math.min(100, Math.max(0, r));
+        let level = r < 30 ? '低风险' : (r < 55 ? '中等风险' : (r < 75 ? '较高风险' : '高风险预警'));
+        let colorClass = r < 30 ? 'bg-green-500' : (r < 55 ? 'bg-yellow-500' : (r < 75 ? 'bg-orange-500' : 'bg-red-500'));
+        return { risk: r, level, colorClass, quality: 100 - r };
+    }
+
+    function calculateImpactPercentages() {
+        const data = getCurrentMetrics();
+        let imp = {};
+        imp['压力过高'] = data.stress * 5;
+        imp['夜醒频繁'] = data.wakeCount * 12;
+        imp['心率异常'] = data.heartRate > 80 ? (data.heartRate - 70) * 2 : 8;
+        imp['效率低下'] = data.efficiency < 80 ? (80 - data.efficiency) * 1.5 : 6;
+        imp['咖啡因过量'] = data.caffeine > 2 ? data.caffeine * 5 : 3;
+        imp['打鼾风险'] = data.snore === 1 ? 15 : 2;
+        let total = Object.values(imp).reduce((a, b) => a + b, 0);
+        if (total === 0) total = 1;
+        Object.keys(imp).forEach(k => { imp[k] = Math.round(imp[k] / total * 100); });
+        return imp;
+    }
+
+    function generateSmartSuggestions() {
+        const data = getCurrentMetrics();
+        const riskResult = analyzeSleepRiskAdvanced();
+        let suggestions = [];
+        if (data.sleepHours < 6) suggestions.push('🕐 睡眠时长严重不足（<6小时），建议提前30分钟上床。');
+        else if (data.sleepHours < 7) suggestions.push('⏰ 睡眠时长略低，试着提前15分钟入睡。');
+        else if (data.sleepHours > 9) suggestions.push('😴 睡眠时间偏长，保持规律作息。');
+        else suggestions.push('✅ 睡眠时长符合推荐标准。');
+        if (data.stress >= 8) suggestions.push('🧘 压力偏高，睡前尝试冥想或腹式呼吸。');
+        else if (data.stress >= 6) suggestions.push('🌿 压力中等，可尝试听轻音乐缓解。');
+        else if (data.stress <= 3) suggestions.push('😊 压力控制良好。');
+        if (data.efficiency < 70) suggestions.push('📉 睡眠效率偏低（<70%），不在床上玩手机。');
+        else if (data.efficiency < 80) suggestions.push('📊 睡眠效率有提升空间，减少卧床清醒时间。');
+        else suggestions.push('🎯 睡眠效率优秀。');
+        if (data.sleepLatency > 45) suggestions.push('⏳ 入睡时间偏长，建立睡前仪式。');
+        if (data.wakeCount >= 3) suggestions.push('🔄 夜醒频繁，检查卧室环境。');
+        if (data.caffeine >= 3) suggestions.push('☕ 咖啡因摄入较多，下午2点后避免。');
+        if (data.snore === 1) suggestions.push('😤 存在打鼾，侧卧睡眠可减轻。');
+        if (data.deepSleep < 1.5) suggestions.push('💪 深度睡眠不足，白天适当运动。');
+        if (data.heartRate > 85) suggestions.push('❤️ 静息心率偏高，建议有氧运动。');
+        if (riskResult.level === '高风险预警') suggestions.push('🚨 睡眠风险较高，请尽快调整作息。');
+        return suggestions.slice(0, 6);
+    }
+
+    function updateSuggestionsBox() {
+        const container = document.getElementById('suggestionsContainer');
+        if (!container) return;
+        const suggestions = generateSmartSuggestions();
+        let html = `<div class="flex items-start gap-2"><i class="fa fa-lightbulb-o text-amber-500 text-xl mt-0.5"></i><div class="flex-1">`;
+        suggestions.forEach(sug => { html += `<div class="mb-2 pb-2 border-b border-amber-100/30 last:border-0 last:mb-0">${sug}</div>`; });
+        html += `</div></div>`;
+        container.innerHTML = html;
+    }
+
+    let riskPieChart = null, impactBarChart = null;
+
+    function updateDataCollectionCharts() {
+        window.latestHealthData = {
+            caffeine_mg: parseFloat(document.getElementById('manual_caffeine')?.value) || 0,
+            calories_kcal: parseFloat(document.getElementById('device_calories')?.value) || 0,
+            daily_steps: parseFloat(document.getElementById('device_steps')?.value) || 0,
+            heart_rate: parseFloat(document.getElementById('device_hr')?.value) || 0,
+            stress_level: parseFloat(document.getElementById('manual_stress')?.value) || 0,
+            night_wakings: parseFloat(document.getElementById('manual_wakeCount')?.value) || 0,
+            deep_sleep_hours: parseFloat(document.getElementById('device_deepSleep')?.value) || 0,
+            total_sleep_hours: parseFloat(document.getElementById('manual_sleepHours')?.value) || 7,
+            snoring: parseInt(document.getElementById('manual_snore')?.value) || 0
+        };
+        const risk = analyzeSleepRiskAdvanced();
+        if (document.getElementById('riskBadgeSpan')) {
+            document.getElementById('riskBadgeSpan').innerText = risk.level;
+            document.getElementById('riskBadgeSpan').className = `risk-badge ${risk.colorClass} text-white`;
+            document.getElementById('riskScoreSpan') && (document.getElementById('riskScoreSpan').innerText = risk.risk);
+            document.getElementById('qualityFill') && (document.getElementById('qualityFill').style.width = `${risk.quality}%`);
+            document.getElementById('qualityText') && (document.getElementById('qualityText').innerText = risk.quality >= 70 ? '优良' : (risk.quality >= 45 ? '一般' : '较差'));
+        }
+        const pieCtx = document.getElementById('riskPieCanvas')?.getContext('2d');
+        if (pieCtx) {
+            if (riskPieChart) riskPieChart.destroy();
+            riskPieChart = new Chart(pieCtx, {
+                type: 'pie', data: {
+                    labels: ['风险指数', '健康潜力'],
+                    datasets: [{ data: [risk.risk, 100 - risk.risk], backgroundColor: ['#F97316', '#10B981'] }]
+                }
+            });
+        }
+        const impacts = calculateImpactPercentages();
+        const barCtx = document.getElementById('impactBarChart')?.getContext('2d');
+        if (barCtx) {
+            if (impactBarChart) impactBarChart.destroy();
+            impactBarChart = new Chart(barCtx, {
+                type: 'bar', data: {
+                    labels: Object.keys(impacts),
+                    datasets: [{ label: '影响占比(%)', data: Object.values(impacts), backgroundColor: '#F59E0B' }]
+                }
+            });
+        }
+        updateSuggestionsBox();
+    }
+
+    function saveEvaluationRecord() {
+        const risk = analyzeSleepRiskAdvanced();
+        const metrics = getCurrentMetrics();
+        const time = new Date().toLocaleString();
+        saveUserSleepRecord({
+            time, heartRate: metrics.heartRate, steps: metrics.steps, calories: metrics.calories,
+            deepSleep: metrics.deepSleep, sleepHours: metrics.sleepHours, stress: metrics.stress,
+            efficiency: metrics.efficiency, wakeCount: metrics.wakeCount, risk: risk.risk
+        });
+        if (!currentUser.history) currentUser.history = [];
+        currentUser.history.unshift({ timestamp: time, riskScore: risk.risk, level: risk.level });
+        if (currentUser.history.length > 30) currentUser.history.pop();
+        saveUsers();
+        alert("评估已保存至历史记录");
+        renderFullHistoryList();
+    }
+
+    function saveUsers() { localStorage.setItem('sleep_health_users_v10', JSON.stringify(users)); }
+
+    function renderFullHistoryList() {
+        const container = document.getElementById('fullHistoryList');
+        if (!container) return;
+        const hist = currentUser?.history || [];
+        if (hist.length === 0) { container.innerHTML = '<div class="text-gray-400 text-center py-4">暂无评估记录</div>'; return; }
+        let html = '';
+        hist.forEach(r => { html += `<div class="history-item text-sm"><span class="text-gray-400">${r.timestamp}</span> 风险评分 ${r.riskScore} · ${r.level}</div>`; });
+        container.innerHTML = html;
+    }
+
+    // 个人分析页面（数据采集） - 睡眠效率自动计算
+    function renderDataCollection() {
+        const container = document.getElementById('dynamicPageContainer');
+        container.innerHTML = `
+            <div class="glass-card p-5 mb-6">
+                <h2 class="section-title"><i class="fa fa-database"></i> 数据采集</h2>
+                <div class="input-grid">
+                    <div class="input-field"><label>❤️ 心率</label><input type="number" id="device_hr" value="72"></div>
+                    <div class="input-field"><label>👣 步数</label><input type="number" id="device_steps" value="7500"></div>
+                    <div class="input-field"><label>🔥 卡路里</label><input type="number" id="device_calories" value="450"></div>
+                    <div class="input-field"><label>💤 深睡时长</label><input type="number" step="0.1" id="device_deepSleep" value="2.2"></div>
+                    <div class="input-field"><label>😴 睡眠时长</label><input type="number" step="0.1" id="manual_sleepHours" value="7.2"></div>
+                    <div class="input-field"><label>🧠 压力评分</label><input type="number" id="manual_stress" value="5"></div>
+                    <div class="input-field"><label>📊 睡眠效率 (%)</label><input type="number" step="0.1" id="manual_efficiency" value="30.6" readonly style="background:#1E2A5E;"></div>
+                    <div class="input-field"><label>😫 夜醒次数</label><input type="number" id="manual_wakeCount" value="1"></div>
+                    <div class="input-field"><label>⏱️ 入睡潜伏</label><input type="number" id="manual_latency" value="28"></div>
+                    <div class="input-field"><label>☕ 咖啡因</label><input type="number" id="manual_caffeine" value="1"></div>
+                    <div class="input-field"><label>😤 打鼾</label><select id="manual_snore"><option value="0">无</option><option value="1">有</option></select></div>
+                </div>
+                <div class="flex gap-3 mt-4">
+                    <button id="refreshEvalBtn" class="bg-blue-600 text-white px-5 py-2 rounded-full"><i class="fa fa-refresh"></i> 刷新评估</button>
+                    <button id="saveRecordBtn" class="bg-emerald-600 text-white px-5 py-2 rounded-full"><i class="fa fa-save"></i> 保存记录</button>
+                </div>
+            </div>
+            <div class="glass-card p-5 mb-6 suggest-card">
+                <div class="suggest-title"><i class="fa fa-commenting-o"></i> 智能改善建议</div>
+                <div id="suggestionsContainer" class="suggest-text mt-2">正在分析您的睡眠数据...</div>
+            </div>
+            <!-- 影响占比和风险饼图左右分布卡片 -->
+            <div class="glass-card p-5 mb-6">
+                <div class="split-layout">
+                    <div class="split-left">
+                        <h3 class="text-lg font-semibold text-gray-200 mb-3">📊 影响因素占比</h3>
+                        <canvas id="impactBarChart" height="250" style="max-height: 250px;"></canvas>
+                    </div>
+                    <div class="split-right">
+                        <h3 class="text-lg font-semibold text-gray-200 mb-3">📈 风险预测</h3>
+                        <div class="risk-pie-container"><canvas id="riskPieCanvas" height="200"></canvas></div>
+                        <div class="mt-2 text-center">
+                            <span id="riskBadgeSpan" class="risk-badge bg-gray-500">未评估</span>
+                            <span id="riskScoreSpan" class="ml-2"></span>
+                            <div class="w-full bg-gray-700 rounded-full h-1.5 mt-2"><div id="qualityFill" class="bg-green-500 h-1.5 rounded-full" style="width:0%"></div></div>
+                            <span id="qualityText" class="text-xs"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card p-5">
+                <h3 class="section-title">📋 历史评估记录</h3>
+                <div id="fullHistoryList" class="max-h-80 overflow-auto"></div>
+            </div>
+        `;
+
+        // 自动计算睡眠效率
+        function updateEfficiency() {
+            const sleepHours = parseFloat(document.getElementById('manual_sleepHours')?.value) || 0;
+            const deepSleep = parseFloat(document.getElementById('device_deepSleep')?.value) || 0;
+            let efficiency = 0;
+            if (sleepHours > 0) {
+                efficiency = (deepSleep / sleepHours) * 100;
+                efficiency = Math.min(100, Math.max(0, Math.round(efficiency)));
+            }
+            const efficiencyInput = document.getElementById('manual_efficiency');
+            if (efficiencyInput) {
+                efficiencyInput.value = efficiency;
+            }
+        }
+
+        const sleepHoursInput = document.getElementById('manual_sleepHours');
+        const deepSleepInput = document.getElementById('device_deepSleep');
+        if (sleepHoursInput) sleepHoursInput.addEventListener('input', updateEfficiency);
+        if (deepSleepInput) deepSleepInput.addEventListener('input', updateEfficiency);
+        updateEfficiency(); // 初始计算一次
+
+        // 绑定事件
+        document.getElementById('refreshEvalBtn')?.addEventListener('click', updateDataCollectionCharts);
+        document.getElementById('saveRecordBtn')?.addEventListener('click', saveEvaluationRecord);
+        const inputs = ['device_hr','device_steps','device_calories','manual_sleepHours','manual_stress','manual_wakeCount','manual_latency','manual_caffeine','manual_snore'];
+        inputs.forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', updateDataCollectionCharts); });
+        // 深睡和睡眠时长已经绑定了自动计算效率，同时也要触发图表刷新
+        if (sleepHoursInput) sleepHoursInput.addEventListener('input', updateDataCollectionCharts);
+        if (deepSleepInput) deepSleepInput.addEventListener('input', updateDataCollectionCharts);
+        
+        updateDataCollectionCharts();
+        renderFullHistoryList();
+    }
+
+    function renderAnalysisFull() {
+        updateTimeSeriesFromRealData();
+        const container = document.getElementById('dynamicPageContainer');
+        container.innerHTML = `<div class="glass-card p-5"><h2 class="section-title"><i class="fa fa-bar-chart"></i> 睡眠诱因分析 · 数据驱动洞察</h2><div class="analysis-dashboard-grid" id="fullDashboardGrid"></div><div class="mt-4 bg-gray-800/30 p-3 rounded-lg text-sm text-center text-gray-300"><i class="fa fa-database"></i> 基于真实睡眠数据集 | 分布、关联、对比及特征重要性</div></div>`;
+        const grid = document.getElementById('fullDashboardGrid');
+        const cards = [
+            { title: "📊 睡眠效率分布直方图", id: "chart_hist_efficiency" },
+            { title: "📉 压力等级 vs 睡眠效率", id: "chart_pressure_efficiency" },
+            { title: "☕ 咖啡因摄入量 vs 睡眠效率", id: "chart_caffeine_efficiency" },
+            { title: "🎂 年龄 vs 睡眠效率", id: "chart_age_efficiency" },
+            { title: "💤 压力/咖啡因 vs 深睡占比", id: "chart_deep_compare" },
+            { title: "🌙 夜间醒来次数分布", id: "chart_wake_dist" },
+            { title: "🔗 相关性热图", id: "chart_corr_heatmap" },
+            { title: "📊 压力组别对比", id: "chart_group_compare" },
+            { title: "⭐ 特征重要性", id: "chart_feature_imp" },
+            { title: "📈 综合雷达图", id: "chart_radar" }
+        ];
+        let html = '';
+        cards.forEach(c => { html += `<div class="analysis-card"><h3>${c.title}</h3><canvas id="${c.id}" style="width:100%; height:280px;"></canvas></div>`; });
+        grid.innerHTML = html;
+        // 静态图表渲染（与之前相同，略）
+        const bins = ["0.50-0.55","0.55-0.60","0.60-0.65","0.65-0.70","0.70-0.75","0.75-0.80","0.80-0.85","0.85-0.90","0.90-0.95"];
+        const freq = [2,5,12,28,45,62,78,55,18];
+        new Chart(document.getElementById("chart_hist_efficiency"), { type: "bar", data: { labels: bins, datasets: [{ label: "频数", data: freq, backgroundColor: "#3B82F6" }] }, options: { responsive: true } });
+        const pressureLevels = [1,2,3,4,5];
+        const sleepEffByPressure = [0.84,0.82,0.83,0.86,0.84];
+        new Chart(document.getElementById("chart_pressure_efficiency"), { type: "bar", data: { labels: pressureLevels, datasets: [{ label: "平均睡眠效率", data: sleepEffByPressure, backgroundColor: "#F97316" }] } });
+        const caffeineMg = [0,50,100,150,200,250,300,350,400];
+        const effScatter = [0.86,0.85,0.84,0.82,0.80,0.78,0.76,0.74,0.72];
+        new Chart(document.getElementById("chart_caffeine_efficiency"), { type: "scatter", data: { datasets: [{ label: "样本点", data: caffeineMg.map((x,i)=>({x:x,y:effScatter[i]})), backgroundColor: "#3B82F6", pointRadius: 5 }, { label: "均值线", data: caffeineMg.map(x=>({x:x,y:0.82})), type: "line", borderColor: "#EF4444", fill: false, pointRadius: 0 }] } });
+        const ages = [20,22,24,26,28,30,32,34,36,38,40,42,44];
+        const effByAge = [0.85,0.84,0.83,0.82,0.81,0.80,0.79,0.78,0.77,0.76,0.75,0.74,0.73];
+        new Chart(document.getElementById("chart_age_efficiency"), { type: "scatter", data: { datasets: [{ label: "年龄-效率", data: ages.map((a,i)=>({x:a,y:effByAge[i]})), backgroundColor: "#10B981" }] } });
+        const stressLevelsX = [1,2,3,4,5];
+        const deepStress = [0.345,0.335,0.340,0.330,0.325];
+        const caffeineDeep = [0.230,0.205,0.200,0.270,0.260];
+        new Chart(document.getElementById("chart_deep_compare"), { type: "bar", data: { labels: stressLevelsX, datasets: [{ label: "压力-深睡占比", data: deepStress, backgroundColor: "#8B5CF6" }, { label: "咖啡因-深睡占比", data: caffeineDeep, backgroundColor: "#F59E0B" }] } });
+        const wakeTimes = [0,1,2,3,4,8];
+        const wakeCounts = [124,192,210,63,14,9];
+        new Chart(document.getElementById("chart_wake_dist"), { type: "bar", data: { labels: wakeTimes, datasets: [{ label: "人数", data: wakeCounts, backgroundColor: "#EF4444" }] } });
+        const corrMatrix = { labels: ["年龄","压力","咖啡因","夜醒次数","实际睡眠","深睡占比","睡眠效率"], data: [[1,0.09,-0.03,-0.06,-0.14,0.09,0],[0.09,1,-0,-0,0.11,0.04,0.07],[-0.03,-0,1,0,0.02,-0.04,0.05],[-0.06,-0,0,1,0.04,-0.03,0.02],[-0.14,0.11,0.02,0.04,1,-0.04,0.05],[0.09,0.04,-0.04,-0.03,-0.04,1,-0.04],[0,0.07,0.05,0.02,0.05,-0.04,1]] };
+        const heatCanvas = document.getElementById("chart_corr_heatmap");
+        if (heatCanvas) {
+            const ctx = heatCanvas.getContext('2d');
+            const size = 280;
+            heatCanvas.width = size; heatCanvas.height = size;
+            const cellW = size / corrMatrix.labels.length;
+            const cellH = size / corrMatrix.labels.length;
+            for (let i=0;i<corrMatrix.labels.length;i++) {
+                for (let j=0;j<corrMatrix.labels.length;j++) {
+                    let val = corrMatrix.data[i][j];
+                    let r,g,b;
+                    if (val>=0) { r=255; g=255-Math.min(255,Math.floor(val*200)); b=255-Math.min(255,Math.floor(val*200)); }
+                    else { let absVal=Math.abs(val); r=255-Math.min(255,Math.floor(absVal*200)); g=255-Math.min(255,Math.floor(absVal*200)); b=255; }
+                    ctx.fillStyle = `rgb(${r},${g},${b})`;
+                    ctx.fillRect(j*cellW, i*cellH, cellW, cellH);
+                    ctx.strokeStyle="#1E3A8A"; ctx.strokeRect(j*cellW, i*cellH, cellW, cellH);
+                    ctx.fillStyle = Math.abs(val)>0.5?"white":"black";
+                    ctx.font = `${Math.max(10, cellW/5)}px sans-serif`;
+                    ctx.fillText(val.toFixed(2), j*cellW+cellW/3, i*cellH+cellH/1.5);
+                }
+            }
+        }
+        const groups = ["低压力","中压力","高压力"];
+        const effByGroup = [0.84,0.83,0.85];
+        const deepByGroup = [0.22,0.21,0.23];
+        new Chart(document.getElementById("chart_group_compare"), { type: "bar", data: { labels: groups, datasets: [{ label: "睡眠效率", data: effByGroup, backgroundColor: "#3B82F6" }, { label: "深睡占比", data: deepByGroup, backgroundColor: "#8B5CF6" }] } });
+        const features = ["睡眠时长","夜醒次数","咖啡因","压力","年龄"];
+        const importance = [0.41,0.10,0.08,0.07,0.26];
+        new Chart(document.getElementById("chart_feature_imp"), { type: "bar", data: { labels: features, datasets: [{ label: "重要性", data: importance, backgroundColor: "#F59E0B" }] } });
+        const lastWeek = healthTimeSeries[healthTimeSeries.length-1];
+        const radarScores = [ (lastWeek.sleepHours/8)*100, (lastWeek.deepSleep/3)*100, lastWeek.efficiency, (10-lastWeek.stress)*10, lastWeek.heartRate<70?100:Math.max(0,100-(lastWeek.heartRate-70)), lastWeek.wakeCount<=1?100:Math.max(0,100-lastWeek.wakeCount*15) ];
+        new Chart(document.getElementById("chart_radar"), { type: "radar", data: { labels: ["睡眠时长","深睡时长","效率","压力","心率","夜醒控制"], datasets: [{ label: "健康评分", data: radarScores, backgroundColor: "rgba(59,130,246,0.2)", borderColor: "#3B82F6" }] }, options: { scales: { r: { beginAtZero: true, max: 100 } } } });
+    }
+
+    function renderPersonal() { renderDataCollection(); }
+
+    function renderPredictPage() {
+        const container = document.getElementById('dynamicPageContainer');
+        container.innerHTML = `<div class="glass-card p-6"><h2 class="section-title"><i class="fa fa-line-chart"></i> 未来多天睡眠质量预测</h2><div class="flex gap-4 mb-6"><div class="input-field w-40"><label>📅 预测天数</label><input type="number" id="predictDays" value="7" min="1" max="30"></div><button id="startPredictBtn" class="bg-indigo-600 text-white px-6 py-2 rounded-full"><i class="fa fa-magic"></i> 开始预测</button></div><div class="grid grid-cols-1 lg:grid-cols-2 gap-6"><div class="analysis-card"><h3>睡眠评分趋势 (0-10)</h3><canvas id="sleepFutureChart" height="250"></canvas></div><div class="analysis-card"><h3>风险评分趋势 </h3><canvas id="riskFutureChart" height="250"></canvas></div></div><div id="predictResult" class="mt-4 p-3 bg-gray-800/50 rounded-xl text-sm"></div></div>`;
+        document.getElementById('startPredictBtn')?.addEventListener('click', doPredict);
+    }
+
+    async function doPredict() {
+        const days = parseInt(document.getElementById('predictDays').value) || 7;
+        const resultDiv = document.getElementById('predictResult');
+        if (!resultDiv) return;
+        resultDiv.innerHTML = '<div class="text-center py-4"><i class="fa fa-spinner fa-spin"></i> 调用AI模型预测...</div>';
+        let data = window.latestHealthData;
+        if (!data || Object.keys(data).length===0) {
+            data = {
+                caffeine_mg: parseFloat(document.getElementById('manual_caffeine')?.value) || 0,
+                calories_kcal: parseFloat(document.getElementById('device_calories')?.value) || 0,
+                daily_steps: parseFloat(document.getElementById('device_steps')?.value) || 0,
+                heart_rate: parseFloat(document.getElementById('device_hr')?.value) || 0,
+                stress_level: parseFloat(document.getElementById('manual_stress')?.value) || 0,
+                night_wakings: parseFloat(document.getElementById('manual_wakeCount')?.value) || 0,
+                deep_sleep_hours: parseFloat(document.getElementById('device_deepSleep')?.value) || 0,
+                total_sleep_hours: parseFloat(document.getElementById('manual_sleepHours')?.value) || 7,
+                snoring: parseInt(document.getElementById('manual_snore')?.value) || 0
+            };
+        }
+        const deep_sleep_ratio = data.deep_sleep_hours / (data.total_sleep_hours || 7);
+        const requestBody = { caffeine_mg: data.caffeine_mg, calories_kcal: data.calories_kcal, daily_steps: data.daily_steps, heart_rate: data.heart_rate, stress_level: data.stress_level, night_wakings: data.night_wakings, deep_sleep_hours: data.deep_sleep_hours, deep_sleep_ratio: parseFloat(deep_sleep_ratio.toFixed(4)), snoring: data.snoring, days: days };
+        try {
+            const response = await fetch('http://127.0.0.1:8000/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(requestBody) });
+            if (!response.ok) throw new Error(`后端错误 (${response.status})`);
+            const dataRes = await response.json();
+            const sleepScores = dataRes.predicted_sleep_quality;
+            const riskScores = dataRes.risk_scores;
+            if (window.sleepFutureChart && typeof window.sleepFutureChart.destroy === 'function') window.sleepFutureChart.destroy();
+            if (window.riskFutureChart && typeof window.riskFutureChart.destroy === 'function') window.riskFutureChart.destroy();
+            const sleepCtx = document.getElementById('sleepFutureChart').getContext('2d');
+            window.sleepFutureChart = new Chart(sleepCtx, { type: 'line', data: { labels: Array.from({ length: days }, (_,i)=>`第${i+1}天`), datasets: [{ label: '睡眠评分', data: sleepScores, borderColor: '#3B82F6', fill: true }] }, options: { scales: { y: { min: 0, max: 10 } } } });
+            const riskCtx = document.getElementById('riskFutureChart').getContext('2d');
+            window.riskFutureChart = new Chart(riskCtx, { type: 'line', data: { labels: Array.from({ length: days }, (_,i)=>`第${i+1}天`), datasets: [{ label: '风险评分', data: riskScores, borderColor: '#F97316', fill: true }] }, options: { scales: { y: { min: 0, max: 100 } } } });
+            const avgSleep = (sleepScores.reduce((a,b)=>a+b,0)/days).toFixed(1);
+            const avgRisk = (riskScores.reduce((a,b)=>a+b,0)/days).toFixed(0);
+            resultDiv.innerHTML = `<div class="bg-gray-800 p-3 rounded-lg"><div class="flex justify-between"><span>预测未来 ${days} 天</span><span>平均睡眠评分: ${avgSleep}</span><span>平均风险: ${avgRisk}</span></div></div>`;
+        } catch (error) {
+            resultDiv.innerHTML = `<div class="text-red-500 text-center">预测失败：${error.message}<br>请确保后端服务已启动 (端口8000)</div>`;
+        }
+    }
+
+    function renderCommunity() {
+        const c = document.getElementById('dynamicPageContainer');
+        c.innerHTML = `<div class="glass-card p-5"><h2 class="section-title">社区交流</h2><textarea id="postInput" rows="2" class="w-full border border-gray-700 rounded-xl p-3 bg-gray-800 text-white"></textarea><button id="publishBtn" class="bg-purple-600 text-white px-4 py-2 rounded-full mt-2">发表</button><div id="postsArea" class="mt-4"></div></div>`;
+        function renderPosts() {
+            const cont = document.getElementById('postsArea');
+            if (!cont) return;
+            let h = '';
+            [...communityPosts].reverse().forEach(p => {
+                h += `<div class="bg-gray-800 p-3 rounded-xl mb-2 border border-gray-700"><b class="text-blue-400">${escapeHtml(p.author)}</b> <span class="text-gray-400 text-xs">${p.time}</span><p class="text-gray-300">${escapeHtml(p.content)}</p></div>`;
+            });
+            cont.innerHTML = h || '暂无分享';
+        }
+        function escapeHtml(str) { return str.replace(/[&<>]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[m])); }
+        document.getElementById('publishBtn')?.addEventListener('click', () => {
+            const content = document.getElementById('postInput')?.value.trim();
+            if (content && currentUser) {
+                communityPosts.push({ author: currentUser.username, content: content, time: new Date().toLocaleString() });
+                localStorage.setItem('global_community_posts_v10', JSON.stringify(communityPosts));
+                renderPosts();
+                document.getElementById('postInput').value = '';
+            } else alert('内容不能为空');
+        });
+        renderPosts();
+    }
+
+    const API_BASE = 'http://127.0.0.1:5000';
+    async function fetchData(url) {
+        try {
+            const resp = await fetch(url);
+            const json = await resp.json();
+            if (json.code === 200) return json.data;
+            return null;
+        } catch(e) { return null; }
+    }
+    function longToMatrix(longData, rowKey='指标1', colKey='指标2', valKey='相关系数') {
+        const rows = [...new Set(longData.map(d=>d[rowKey]))];
+        const cols = [...new Set(longData.map(d=>d[colKey]))];
+        const matrix = Array(rows.length).fill().map(()=>Array(cols.length).fill(0));
+        const rowIdx = Object.fromEntries(rows.map((v,i)=>[v,i]));
+        const colIdx = Object.fromEntries(cols.map((v,i)=>[v,i]));
+        longData.forEach(item => { matrix[rowIdx[item[rowKey]]][colIdx[item[colKey]]] = item[valKey]; });
+        return { rows, cols, matrix };
+    }
+    // 数据洞察页面 - 展示山海鲸大屏
+
+function renderDataInsight() {
+    const container = document.getElementById('dynamicPageContainer');
+    // 你的山海鲸大屏链接（请替换成你的实际链接）
+    let baseUrl = "http://192.168.91.145:10000/tfndlaem12ffjg9o7my8sqhwypw3umc4/";
+    // 添加隐藏工具栏的参数（山海鲸常用参数，若无效可尝试 ?toolbar=false 或 ?hideToolbar=1）
+    let finalUrl = baseUrl + (baseUrl.includes('?') ? '&' : '?') + 'hideToolbar=true';
+    
+    container.innerHTML = `
+        <div style="width: 100%; height: calc(100vh - 140px); overflow: hidden;">
+            <iframe 
+                src="${finalUrl}" 
+                style="width: 100%; height: 100%; border: none; display: block;"
+                allowfullscreen>
+            </iframe>
+        </div>
+    `;
+}
+    function switchPage(tab) {
+        if (tab === 'dataInsight') renderDataInsight();
+        else if (tab === 'analysis') renderAnalysisFull();
+        else if (tab === 'personal') renderPersonal();
+        else if (tab === 'predict') renderPredictPage();
+        else if (tab === 'community') renderCommunity();
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            if (btn.getAttribute('data-tab') === tab) btn.classList.add('active'); else btn.classList.remove('active');
+        });
+    }
+
+    function login(un, pwd) {
+        let u = users.find(u => u.username === un);
+        if (u && u.password === pwd) { currentUser = u; updateTimeSeriesFromRealData(); return true; }
+        alert('账号或密码错误'); return false;
+    }
+    function showMainSystem() {
+        document.getElementById('authContainer').classList.add('hidden');
+        document.getElementById('mainSystem').classList.remove('hidden');
+        document.getElementById('sidebarUserName').innerText = currentUser.username;
+        switchPage('personal');
+    }
+    function showAuth() {
+        document.getElementById('authContainer').classList.remove('hidden');
+        document.getElementById('mainSystem').classList.add('hidden');
+    }
+    function register(un, pwd, cf) {
+        if (!un || un.length < 3) return alert('用户名至少3位');
+        if (pwd.length < 6) return alert('密码≥6位');
+        if (pwd !== cf) return alert('密码不一致');
+        if (users.find(u => u.username === un)) return alert('已存在');
+        users.push({ username: un, password: pwd, history: [] });
+        saveUsers(); alert('注册成功'); return true;
+    }
+    document.getElementById('doLoginBtn').onclick = () => {
+        let un = document.getElementById('loginUsername').value.trim(), pwd = document.getElementById('loginPassword').value;
+        if (login(un, pwd)) { if (document.getElementById('rememberAuth').checked) localStorage.setItem('sleep_remember_v10', JSON.stringify({ u: un, p: pwd })); showMainSystem(); }
+    };
+    document.getElementById('showRegBtn').onclick = () => { document.getElementById('loginCard').classList.add('hidden'); document.getElementById('regCard').classList.remove('hidden'); };
+    document.getElementById('backToLoginBtn').onclick = () => { document.getElementById('regCard').classList.add('hidden'); document.getElementById('loginCard').classList.remove('hidden'); };
+    document.getElementById('doRegBtn').onclick = () => {
+        let un = document.getElementById('regUsername').value.trim(), pwd = document.getElementById('regPassword').value, cf = document.getElementById('regConfirmPwd').value;
+        if (register(un, pwd, cf)) { document.getElementById('regCard').classList.add('hidden'); document.getElementById('loginCard').classList.remove('hidden'); }
+    };
+    document.getElementById('logoutMainBtn').onclick = () => { currentUser = null; showAuth(); };
+    const togglePwd = document.getElementById('toggleLoginPwd'), pwdInput = document.getElementById('loginPassword');
+    if (togglePwd) togglePwd.onclick = () => { const type = pwdInput.type === 'password' ? 'text' : 'password'; pwdInput.type = type; togglePwd.className = type === 'password' ? 'fa fa-eye-slash password-toggle' : 'fa fa-eye password-toggle'; };
+    const regPwdToggle = document.getElementById('toggleRegPwd'), regPwd = document.getElementById('regPassword');
+    if (regPwdToggle) regPwdToggle.onclick = () => { const type = regPwd.type === 'password' ? 'text' : 'password'; regPwd.type = type; regPwdToggle.className = type === 'password' ? 'fa fa-eye-slash password-toggle' : 'fa fa-eye password-toggle'; };
+    document.querySelectorAll('.nav-btn').forEach(btn => { btn.addEventListener('click', () => { if (currentUser) switchPage(btn.getAttribute('data-tab')); }); });
+    let saved = localStorage.getItem('sleep_remember_v10');
+    if (saved) { let { u, p } = JSON.parse(saved); let user = users.find(uu => uu.username === u); if (user && user.password === p) { currentUser = user; updateTimeSeriesFromRealData(); showMainSystem(); } else showAuth(); } else showAuth();
+</script>
+<script>
+    var iframe = document.querySelector('#iframe-wrapper iframe');
+    function scaleIframe() {
+        var wrapper = document.getElementById('iframe-wrapper');
+        var ratio = 9/16;
+        var newWidth = wrapper.clientWidth;
+        iframe.style.width = newWidth + 'px';
+        iframe.style.height = (newWidth * ratio) + 'px';
+    }
+    window.addEventListener('resize', scaleIframe);
+    scaleIframe();
+</script>
+</body>
+</body>
+</html>
